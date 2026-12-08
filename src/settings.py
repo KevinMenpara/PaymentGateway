@@ -29,10 +29,11 @@ if len(ENCRYPTION_KEY) != 44:  # Base64 encoded key is 44 chars long
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-7_44ap=4rwqts)t&!d8g$4oq80l^#fiiho)4$k2c6te8=3h!(d'
+# Set SECRET_KEY in .env (see .env.example). Never commit it.
+SECRET_KEY = config('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = config('DEBUG', default=False, cast=bool)
 
 ALLOWED_HOSTS = []
 
