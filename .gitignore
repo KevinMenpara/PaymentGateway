@@ -68,3 +68,6 @@ env/
 venv.bak/
 venv_old/
 my_env/
+
+# Generated receipts (private)
+private_receipts/

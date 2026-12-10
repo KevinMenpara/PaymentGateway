@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import admin
 from django.urls import path
 from django.shortcuts import redirect
@@ -7,6 +8,7 @@ import csv
 from django.core.mail import send_mail
 from signUpLogin.models import User, UserPDF
 from decouple import config
+from django.contrib.auth.hashers import make_password
 
 class UserPDFInline(admin.TabularInline):
     model = UserPDF
@@ -33,12 +35,14 @@ class UserAdmin(admin.ModelAdmin):
     def reset_passwords(self, request, queryset):
         """Action to reset passwords for selected users."""
         for user in queryset:
-            user.set_password('new_password')  # Use a secure method for password generation
-            user.save()
+            # Lock the account with an unusable password; the user signs up again
+            # or an admin sets a new one. Never a shared, known password.
+            user.password = make_password(None)
+            user.save(update_fields=["password"])
             send_mail(
                 'Password Reset',
                 'Your password has been reset. Please contact admin for further instructions.',
-                config('EMAIL_HOST_USER'),
+                settings.DEFAULT_FROM_EMAIL,
                 [user.email],
                 fail_silently=False,
             )

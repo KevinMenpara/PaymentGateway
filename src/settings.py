@@ -17,11 +17,10 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Read the encryption key from the .env file
+# Only needed to verify passwords from the original version of the app, which
+# stored them encrypted (see signUpLogin/legacy.py). New passwords are hashed.
 ENCRYPTION_KEY = config('ENCRYPTION_KEY', default='')
-
-# Ensure the key is 32 bytes long (256 bits)
-if len(ENCRYPTION_KEY) != 44:  # Base64 encoded key is 44 chars long
+if ENCRYPTION_KEY and len(ENCRYPTION_KEY) != 44:  # base64 of 32 bytes
     raise ValueError("ENCRYPTION_KEY must be 32 bytes when decoded (44 characters in base64).")
 
 
@@ -35,7 +34,7 @@ SECRET_KEY = config('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h for h in config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',') if h]
 
 
 # Application definition
@@ -125,16 +124,21 @@ USE_I18N = True
 USE_TZ = True
 
 # Email backend
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Real email when credentials are set; otherwise codes are printed to the console.
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend'
+    if config('EMAIL_HOST_USER', default='')
+    else 'django.core.mail.backends.console.EmailBackend'
+)
 
 # Email host configuration
 EMAIL_HOST = config('EMAIL_HOST', default='smtp.gmail.com')
 EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
 EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
 EMAIL_USE_SSL = config('EMAIL_USE_SSL', default=False, cast=bool)
-EMAIL_HOST_USER = config('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'payme@localhost'
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
