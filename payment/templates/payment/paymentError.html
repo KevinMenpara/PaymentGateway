@@ -1,0 +1,15 @@
+{% extends "payment/base.html" %}
+{% block title %}Payment error · PayMe{% endblock %}
+{% block content %}
+<div class="error">
+<h1>Payment not made</h1>
+<p>Nothing was taken from your balance. This can happen when:</p>
+<ul>
+    <li>the amount is more than your available balance,</li>
+    <li>your account has expired,</li>
+    <li>the date of birth didn't match too many times, or</li>
+    <li>this payment link was already used.</li>
+</ul>
+<a class="button" href="{% url 'login' %}">Back to login</a>
+</div>
+{% endblock %}

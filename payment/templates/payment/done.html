@@ -1,0 +1,8 @@
+{% extends "payment/base.html" %}
+{% block title %}Payment complete · PayMe{% endblock %}
+{% block content %}
+<h1>Payment complete</h1>
+<p class="amount">{{ payment.amount }}</p>
+<p>Paid by {{ payment.get_payment_method_display|lower }} on {{ payment.payment_time_stamp|date:"j M Y, H:i" }}.</p>
+<p class="muted">Reference {{ payment.transaction_id }}</p>
+{% endblock %}

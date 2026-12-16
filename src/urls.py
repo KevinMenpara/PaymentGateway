@@ -22,6 +22,6 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('pay/', include('payment.urls')),
     path('', include('signUpLogin.urls')),
-    # path('api/v1/<uuid:payment_id>',include('paymentProcess.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

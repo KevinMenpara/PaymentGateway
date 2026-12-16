@@ -1,0 +1,13 @@
+{% extends "payment/base.html" %}
+{% block title %}Confirm payment · PayMe{% endblock %}
+{% block content %}
+<h1>Confirm payment</h1>
+<p class="muted">Paying as {{ user.name }} · balance {{ user.ammount }}</p>
+<p class="amount">{{ amount }}</p>
+<p class="muted">Reference {{ transaction_id }}</p>
+<form method="post" novalidate>
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Pay {{ amount }}</button>
+</form>
+{% endblock %}
