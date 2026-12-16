@@ -157,7 +157,11 @@ def verify_code(request):
         if user is None:
             return JsonResponse({"error": "Account not found."}, status=404)
         _log_in(request, user)
-        return JsonResponse({"success": True, "thank_you_url": reverse("thankYou")})
+        # Back to a payment the user was asked to log in for, if any.
+        from payment.views import pending_payment_url
+
+        next_url = pending_payment_url(request.session) or reverse("thankYou")
+        return JsonResponse({"success": True, "thank_you_url": next_url})
 
     if signup_data:
         try:
